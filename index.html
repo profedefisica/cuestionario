@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario con Retroalimentación</title>
+    <style>
+        /* Estilos básicos para mejor visualización */
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="radio"], input[type="text"] {
+            margin-right: 5px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: none; /* Oculto inicialmente */
+        }
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Cuestionario de Conocimientos Generales</h1>
+    <form id="quizForm">
+
+        <div class="question">
+            <p><strong>1. ¿Cuál es la capital de Francia?</strong></p>
+            <label><input type="radio" name="q1" value="a"> Berlín</label>
+            <label><input type="radio" name="q1" value="b"> Madrid</label>
+            <label><input type="radio" name="q1" value="c"> París</label> <label><input type="radio" name="q1" value="d"> Roma</label>
+            <div id="feedback1" class="feedback"></div>
+        </div>
+
+        <div class="question">
+            <p><strong>2. ¿Qué planeta es conocido como el "Planeta Rojo"?</strong></p>
+            <label><input type="radio" name="q2" value="a"> Júpiter</label>
+            <label><input type="radio" name="q2" value="b"> Marte</label> <label><input type="radio" name="q2" value="c"> Venus</label>
+            <label><input type="radio" name="q2" value="d"> Saturno</label>
+            <div id="feedback2" class="feedback"></div>
+        </div>
+
+        <div class="question">
+            <p><strong>3. ¿Quién escribió "Cien años de soledad"?</strong></p>
+            <label><input type="radio" name="q3" value="a"> Mario Vargas Llosa</label>
+            <label><input type="radio" name="q3" value="b"> Gabriel García Márquez</label> <label><input type="radio" name="q3" value="c"> Jorge Luis Borges</label>
+            <label><input type="radio" name="q3" value="d"> Pablo Neruda</label>
+            <div id="feedback3" class="feedback"></div>
+        </div>
+
+        <div class="question">
+            <p><strong>4. ¿Cuántos lados tiene un triángulo? (Escribe el número)</strong></p>
+            <input type="text" id="q4_answer" name="q4" placeholder="Escribe tu respuesta aquí">
+            <div id="feedback4" class="feedback"></div>
+        </div>
+
+        <button type="submit">Enviar Respuestas y Obtener Retroalimentación</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('quizForm').addEventListener('submit', function(event) {
+        // Prevenir el envío normal del formulario
+        event.preventDefault();
+
+        // Respuestas correctas (claves son las respuestas esperadas)
+        const correctAnswers = {
+            'q1': 'c', // París
+            'q2': 'b', // Marte
+            'q3': 'b', // Gabriel García Márquez
+            'q4': '3'  // Tres lados (se valida el texto "3")
+        };
+
+        let score = 0;
+        const totalQuestions = 4;
+
+        // --- Validación de Pregunta 1, 2 y 3 (Radio Buttons) ---
+        for (let i = 1; i <= 3; i++) {
+            const qName = `q${i}`;
+            const feedbackElement = document.getElementById(`feedback${i}`);
+            const selectedOption = document.querySelector(`input[name="${qName}"]:checked`);
+            
+            // Reiniciar estilo y ocultar
+            feedbackElement.style.display = 'none';
+            feedbackElement.className = 'feedback'; 
+            
+            if (selectedOption) {
+                const userAnswer = selectedOption.value;
+                const correctAnswer = correctAnswers[qName];
+
+                if (userAnswer === correctAnswer) {
+                    // Correcto
+                    score++;
+                    feedbackElement.classList.add('correct');
+                    feedbackElement.innerHTML = '✅ **¡Correcto!**';
+                } else {
+                    // Incorrecto
+                    feedbackElement.classList.add('incorrect');
+                    feedbackElement.innerHTML = `❌ **Incorrecto.** La respuesta correcta era la opción **${correctAnswer.toUpperCase()}**.`;
+                }
+            } else {
+                // No respondida
+                feedbackElement.classList.add('incorrect');
+                feedbackElement.innerHTML = '❌ **No respondiste** esta pregunta.';
+            }
+            feedbackElement.style.display = 'block'; // Mostrar retroalimentación
+        }
+
+        // --- Validación de Pregunta 4 (Respuesta Abierta de Texto) ---
+        const q4Answer = document.getElementById('q4_answer').value.trim().toLowerCase();
+        const feedback4 = document.getElementById('feedback4');
+        
+        // Reiniciar estilo y ocultar
+        feedback4.style.display = 'none';
+        feedback4.className = 'feedback'; 
+        
+        if (q4Answer) {
+            const correctAnswer4 = correctAnswers['q4'];
+            // Se valida que la respuesta sea "3" (el número)
+            if (q4Answer === correctAnswer4) {
+                score++;
+                feedback4.classList.add('correct');
+                feedback4.innerHTML = '✅ **¡Correcto!** Un triángulo tiene 3 lados.';
+            } else {
+                feedback4.classList.add('incorrect');
+                feedback4.innerHTML = `❌ **Incorrecto.** La respuesta correcta era **3**.`;
+            }
+        } else {
+            feedback4.classList.add('incorrect');
+            feedback4.innerHTML = '❌ **No respondiste** esta pregunta.';
+        }
+        feedback4.style.display = 'block'; // Mostrar retroalimentación
+
+        // --- Mostrar Puntuación Final ---
+        alert(`Cuestionario Finalizado.\nTu puntuación es: ${score} de ${totalQuestions}.`);
+    });
+</script>
+
+</body>
+</html>
